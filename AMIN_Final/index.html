@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIN | Smart Network Management</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+ --bg:#060d19;
+ --panel:#0d1a2b;
+ --border:#1b344b;
+ --cyan:#42e8dc;
+ --blue:#398cff;
+ --green:#43e6a0;
+ --red:#ff6478;
+ --muted:#8299b0;
+}
+
+body{
+ margin:0;
+ padding:30px;
+ background:
+ radial-gradient(ellipse at 85% 0%,#10314b66,transparent 40%),
+ radial-gradient(ellipse at 5% 80%,#102d4666,transparent 35%),
+ var(--bg);
+ color:#eaf5ff;
+ font-family:Tahoma,Arial,sans-serif;
+ min-height:100vh;
+}
+
+.container{max-width:1250px;margin:auto}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:20px;
+ padding-bottom:24px;
+ border-bottom:1px solid var(--border);
+}
+
+.logo{
+ font-size:34px;
+ font-weight:900;
+ letter-spacing:5px;
+ color:var(--cyan);
+ text-shadow:0 0 22px #42e8dc66;
+}
+
+.brand-sub{
+ color:var(--muted);
+ font-size:11px;
+ letter-spacing:2px;
+ margin-top:5px;
+}
+
+.connection-pill{
+ border:1px solid #235b53;
+ background:#10342d88;
+ color:var(--green);
+ padding:11px 17px;
+ border-radius:30px;
+ font-size:13px;
+}
+
+.dot{
+ display:inline-block;
+ width:8px;height:8px;
+ border-radius:50%;
+ background:var(--green);
+ margin-left:8px;
+ box-shadow:0 0 10px currentColor;
+}
+
+.hero{padding:40px 0 25px}
+
+.eyebrow{
+ color:var(--cyan);
+ font-size:12px;
+ letter-spacing:2px;
+}
+
+h1{font-size:30px;margin:12px 0}
+
+.subtitle{
+ color:var(--muted);
+ font-size:14px;
+ line-height:2;
+ margin:0;
+}
+
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:30px 0 16px;
+ gap:12px;
+}
+
+.section-title h2{font-size:17px;margin:0}
+.section-title span{font-size:12px;color:var(--muted)}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:16px;
+}
+
+.stat,.card,.panel{
+ background:linear-gradient(145deg,#102238,#0a1626);
+ border:1px solid var(--border);
+ border-radius:17px;
+ box-shadow:0 12px 35px #0004;
+}
+
+.stat{padding:20px}
+
+.stat-label{color:var(--muted);font-size:12px}
+
+.stat-value{
+ font-size:29px;
+ font-weight:bold;
+ margin-top:13px;
+ color:var(--cyan);
+}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:17px;
+}
+
+.card{
+ padding:23px;
+ position:relative;
+ overflow:hidden;
+ transition:.25s;
+}
+
+.card:hover{
+ transform:translateY(-4px);
+ border-color:#42e8dc88;
+ box-shadow:0 12px 35px #42e8dc13;
+}
+
+.card:before{
+ content:"";
+ position:absolute;
+ top:0;right:0;
+ width:70px;height:3px;
+ background:var(--cyan);
+ box-shadow:0 0 15px var(--cyan);
+}
+
+.agent-icon{
+ width:45px;height:45px;
+ display:grid;
+ place-items:center;
+ border-radius:13px;
+ background:#17344a;
+ color:var(--cyan);
+ font-size:21px;
+ margin-bottom:20px;
+}
+
+.card h3{font-size:17px;margin:0 0 12px}
+.card p{font-size:12px;color:var(--muted);line-height:1.9}
+
+.agent-status{
+ font-size:12px;
+ color:var(--green);
+ margin-top:15px;
+}
+
+.agent-status.ready{color:#f3c76a}
+.agent-status.offline{color:var(--red)}
+
+.performance-details,.restriction-box{
+ margin-top:14px;
+ padding:12px;
+ background:#081525;
+ border:1px solid #1a3047;
+ border-radius:10px;
+ color:var(--muted);
+ font-size:11px;
+ line-height:2.2;
+}
+
+.performance-details strong{color:var(--cyan)}
+.performance-details .good{color:var(--green)}
+.performance-details .bad{color:var(--red)}
+
+.restriction-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ margin:18px 0 10px;
+ font-size:12px;
+ color:#dcecf8;
+}
+
+.restriction-count{
+ color:var(--cyan);
+ font-size:11px;
+}
+
+.restriction-item{
+ border:1px solid #263d53;
+ background:#0b1a2b;
+ border-radius:9px;
+ padding:11px;
+ margin-top:9px;
+}
+
+.restriction-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+.restriction-ip{
+ color:#eaf5ff;
+ font-weight:bold;
+ direction:ltr;
+ text-align:left;
+ font-size:12px;
+}
+
+.restriction-tag{
+ font-size:10px;
+ border-radius:20px;
+ padding:4px 8px;
+ color:#ffd58a;
+ background:#46351b;
+}
+
+.restriction-tag.permanent{
+ color:#ff9aa8;
+ background:#481f2b;
+}
+
+.restriction-meta{
+ color:var(--muted);
+ font-size:10px;
+ margin-top:7px;
+ line-height:1.9;
+}
+
+.restore-button{
+ margin-top:10px;
+ width:100%;
+ padding:9px;
+ font-size:11px;
+ background:linear-gradient(120deg,#124a43,#176b5d);
+ border-color:#267e70;
+ color:#a6ffe1;
+}
+
+.no-restrictions{
+ color:var(--green);
+ font-size:11px;
+ padding:12px 4px;
+ text-align:center;
+}
+
+.panel{
+ padding:23px;
+ margin-top:20px;
+}
+
+.panel h2{font-size:17px;margin:0 0 20px}
+
+.monitor-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:20px;
+}
+
+.info-box{
+ background:#081525;
+ border:1px solid #1a3047;
+ border-radius:13px;
+ padding:18px;
+}
+
+.info-box h3{font-size:14px;margin:0 0 15px}
+
+.info-line{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:12px;
+ padding:12px 0;
+ border-bottom:1px solid #1b3044;
+}
+
+.info-line:last-child{border:0}
+.info-line span:first-child{color:var(--muted)}
+.info-line span:last-child{color:var(--cyan)}
+
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:18px;
+}
+
+button{
+ border:1px solid #28788a;
+ background:linear-gradient(120deg,#123b52,#14536a);
+ color:#8ff9ed;
+ padding:12px 18px;
+ border-radius:10px;
+ cursor:pointer;
+ font-size:12px;
+ font-family:inherit;
+ transition:.2s;
+}
+
+button:hover{
+ background:#17647a;
+ box-shadow:0 0 18px #42e8dc22;
+}
+
+button.secondary{
+ background:#111f31;
+ border-color:#30465d;
+ color:#b8c9d9;
+}
+
+button:disabled{opacity:.5;cursor:wait}
+
+.event{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:13px 0;
+ border-bottom:1px solid #1b3044;
+ font-size:12px;
+}
+
+.event:last-child{border:0}
+.event-time{color:var(--muted);white-space:nowrap}
+.event-result{color:#c7d9e8}
+.event-result.danger{color:var(--red)}
+
+.empty{
+ color:var(--muted);
+ font-size:13px;
+ text-align:center;
+ padding:20px;
+}
+
+footer{
+ text-align:center;
+ color:#536b82;
+ font-size:11px;
+ margin-top:35px;
+ padding:20px;
+}
+
+@media(max-width:750px){
+ body{padding:17px}
+ .cards,.stats,.monitor-grid{grid-template-columns:1fr}
+ h1{font-size:23px}
+ .hero{padding-top:30px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div>
+  <div class="logo">AMIN</div>
+  <div class="brand-sub">SMART NETWORK MANAGEMENT</div>
+ </div>
+
+ <div class="connection-pill">
+  <span class="dot"></span>
+  <span id="connection-status">جاري الاتصال...</span>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">INTELLIGENT NETWORK PLATFORM</div>
+ <h1>منصة الإدارة الذكية والآمنة للشبكات</h1>
+ <p class="subtitle">
+ نظام ذكي يعتمد على الوكلاء المستقلين لمراقبة الشبكة وتحليل الأحداث وإدارة المهام المصرح بها.
+ </p>
+</section>
+
+<div class="section-title">
+ <h2>نظرة عامة على النظام</h2>
+ <span id="last-update">بانتظار التحديث</span>
+</div>
+
+<div class="stats">
+
+ <div class="stat">
+  <div class="stat-label">الوكلاء المتاحون</div>
+  <div class="stat-value" id="agents-count">— / 3</div>
+ </div>
+
+ <div class="stat">
+  <div class="stat-label">محاولات الدخول الفاشلة</div>
+  <div class="stat-value" id="failed-count">0</div>
+ </div>
+
+ <div class="stat">
+  <div class="stat-label">الحالة الأمنية</div>
+  <div class="stat-value" id="security-state" style="font-size:19px">—</div>
+ </div>
+
+</div>
+
+<div class="section-title">
+ <h2>الوكلاء المستقلون</h2>
+ <span>INTELLIGENT AGENTS</span>
+</div>
+
+<div class="cards">
+
+ <div class="card">
+    <div class="agent-icon">⌘</div>
+    <h3>SecurityAgent</h3>
+    <p>مراقبة مؤشرات الأمان وتحليل محاولات الدخول التجريبية واكتشاف النشاط المشبوه.</p>
+
+    <div class="agent-status" id="security">جاري الفحص...</div>
+
+    <div class="ai-details" id="ai-details">
+        جاري تحميل تحليل الذكاء الاصطناعي...
+    </div>
+</div>
+
+ <div class="card">
+  <div class="agent-icon">⌁</div>
+  <h3>PerformanceAgent</h3>
+  <p>متابعة أداء الشبكة وقياس زمن الاستجابة وفقدان الحزم والتحقق من الاتصال الخارجي.</p>
+  <div class="agent-status" id="performance">جاري الفحص...</div>
+  <div class="performance-details" id="performance-details">
+   جاري قياس أداء الشبكة...
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="agent-icon">⚙</div>
+  <h3>ExecutionAgent</h3>
+  <p>تنفيذ إجراءات التحكم بالوصول المصرح بها وإدارة التقييدات واستعادة السماح بقرار المسؤول.</p>
+  <div class="agent-status" id="execution">جاري الفحص...</div>
+
+  <div class="restriction-heading">
+   <span>إدارة الوصول المقيّد</span>
+   <span class="restriction-count" id="restriction-count">0 عنوان</span>
+  </div>
+
+  <div class="restriction-box" id="restriction-list">
+   <div class="empty">جاري تحميل قائمة التقييدات...</div>
+  </div>
+ </div>
+
+</div>
+
+<div class="section-title">
+ <h2>مركز المراقبة</h2>
+ <span>LIVE MONITORING</span>
+</div>
+
+<div class="panel">
+ <div class="monitor-grid">
+
+  <div class="info-box">
+   <h3>الحالة الأمنية | Security</h3>
+
+   <div class="info-line">
+    <span>محاولات الدخول الفاشلة</span>
+    <span id="security-attempts">0</span>
+   </div>
+
+   <div class="info-line">
+    <span>حالة التنبيه</span>
+    <span id="security-alert">لا يوجد تنبيه</span>
+   </div>
+
+   <div class="actions">
+    <button id="test-button" onclick="simulateLogin()">
+     محاكاة محاولة دخول فاشلة
+    </button>
+
+    <button class="secondary" id="reset-button" onclick="resetDemo()">
+     إعادة ضبط المحاكاة
+    </button>
+   </div>
+  </div>
+
+  <div class="info-box">
+   <h3>حالة المنصة | System</h3>
+
+   <div class="info-line">
+    <span>الاتصال بالخادم</span>
+    <span id="server-state">قيد الفحص</span>
+   </div>
+
+   <div class="info-line">
+    <span>حالة الوكلاء</span>
+    <span id="agents-status">قيد الفحص</span>
+   </div>
+
+   <div class="info-line">
+    <span>آخر تحديث</span>
+    <span id="update-time">—</span>
+   </div>
+  </div>
+
+ </div>
+</div>
+
+<div class="panel">
+ <h2>سجل الأحداث الأمنية</h2>
+ <div id="log">
+  <div class="empty">جاري تحميل سجل الأحداث...</div>
+ </div>
+</div>
+
+<footer>
+ AMIN ©️ 2026 — SMART NETWORK MANAGEMENT PLATFORM
+</footer>
+
+</div>
+
+<script>
+let busy = false;
+
+function setAgent(id, value) {
+
+ const element = document.getElementById(id);
+
+ if (!element) return;
+
+ element.className = "agent-status";
+ element.dataset.state = value;
+
+ if (value === "Active") {
+
+  element.textContent = "● نشط";
+
+ } else if (value === "Ready") {
+
+  element.textContent = "● جاهز";
+  element.classList.add("ready");
+
+ } else {
+
+  element.textContent = "● غير متصل";
+  element.classList.add("offline");
+
+ }
+
+ updateAgentCount();
+}
+
+
+function updateAgentCount() {
+
+ const ids = [
+  "security",
+  "performance",
+  "execution"
+ ];
+
+ const count = ids.filter(id => {
+
+  const element = document.getElementById(id);
+
+  return element &&
+   ["Active", "Ready"].includes(element.dataset.state);
+
+ }).length;
+
+ document.getElementById("agents-count").textContent =
+  count + " / 3";
+}
+
+
+function escapeHTML(value) {
+
+ return String(value ?? "غير متاح").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[char]);
+
+}
+
+
+function formatRemaining(seconds) {
+
+ if (seconds === null || seconds === undefined) {
+  return "بانتظار سماح المسؤول";
+ }
+
+ const minutes = Math.floor(seconds / 60);
+ const rest = seconds % 60;
+
+ return minutes + " د " + rest + " ث";
+}
+
+
+async function loadRestrictions() {
+
+ const list = document.getElementById("restriction-list");
+
+ try {
+
+  const response = await fetch("/restricted-ips", {
+   cache:"no-store"
+  });
+
+  if (!response.ok) {
+   throw new Error("Restrictions request failed");
+  }
+
+  const data = await response.json();
+  const items = data.restrictions || [];
+
+  document.getElementById("restriction-count").textContent =
+   items.length + " عنوان";
+
+  if (!items.length) {
+
+   list.innerHTML =
+    '<div class="no-restrictions">✓ لا توجد عناوين IP مقيّدة حاليًا</div>';
+
+   return;
+  }
+
+  list.innerHTML = items.map(item => {
+
+   const permanent = item.type === "دائم";
+
+   return `
+    <div class="restriction-item">
+
+     <div class="restriction-top">
+
+      <span class="restriction-ip">
+       ${escapeHTML(item.ip)}
+      </span>
+
+      <span class="restriction-tag ${permanent ? "permanent" : ""}">
+       ${permanent ? "تقييد دائم" : "تقييد مؤقت"}
+      </span>
+
+     </div>
+
+     <div class="restriction-meta">
+
+      السبب: ${escapeHTML(item.reason)}
+      <br>
+
+      مرات التقييد: ${escapeHTML(item.restriction_count)}
+      <br>
+
+      ${permanent
+       ? "الحالة: لا يُرفع إلا بموافقة المسؤول"
+       : "الوقت المتبقي: " + formatRemaining(item.remaining_seconds)
+      }
+
+     </div>
+
+     <button
+      class="restore-button"
+      onclick="restoreAccess('${encodeURIComponent(item.ip)}')">
+
+      إعادة السماح لهذا العنوان
+
+     </button>
+
+    </div>
+   `;
+
+  }).join("");
+
+ } catch(error) {
+
+  list.textContent =
+   "تعذر تحميل قائمة العناوين المقيّدة";
+
+ }
+
+}
+
+
+async function restoreAccess(encodedIP) {
+
+ const ip = decodeURIComponent(encodedIP);
+
+ const confirmed = confirm(
+  "هل أنت متأكد من إعادة السماح لعنوان IP التالي؟\n" + ip
+ );
+
+ if (!confirmed) return;
+
+ try {
+
+  const response = await fetch("/admin/unblock", {
+
+   method:"POST",
+
+   headers:{
+    "Content-Type":"application/json"
+   },
+
+   body:JSON.stringify({ip})
+
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+   throw new Error(data.message || "تعذر تنفيذ الإجراء");
+  }
+
+  alert(data.message);
+
+  await loadAgents();
+  await loadRestrictions();
+
+ } catch(error) {
+
+  alert(
+   error.message ||
+   "تعذر إعادة السماح لهذا العنوان."
+  );
+
+ }
+
+}
+
+
+async function loadPerformance() {
+
+ const box = document.getElementById("performance-details");
+
+ try {
+
+  const response = await fetch("/performance-status", {
+   cache:"no-store"
+  });
+
+  if (!response.ok) {
+   throw new Error("Performance request failed");
+  }
+
+  const data = await response.json();
+
+  if (data.status === "Unavailable") {
+   throw new Error(data.error || "Performance unavailable");
+  }
+
+  const connected = data.status === "Connected";
+
+  setAgent(
+   "performance",
+   connected ? "Active" : "Offline"
+  );
+
+  const statusClass = connected ? "good" : "bad";
+
+  const latency = data.latency === null
+   ? "غير متاح"
+   : escapeHTML(data.latency) + " ms";
+
+  box.innerHTML = `
+
+   <div>
+    حالة الاتصال:
+    <strong class="${statusClass}">
+     ${escapeHTML(data.status)}
+    </strong>
+   </div>
+
+   <div>
+    عنوان الاختبار:
+    <strong>${escapeHTML(data.target)}</strong>
+   </div>
+
+   <div>
+    الحزم المرسلة:
+    <strong>${escapeHTML(data.packets_sent)}</strong>
+   </div>
+
+   <div>
+    الحزم المستقبلة:
+    <strong>${escapeHTML(data.packets_received)}</strong>
+   </div>
+
+   <div>
+    فقدان الحزم:
+    <strong>${escapeHTML(data.packet_loss)}%</strong>
+   </div>
+
+   <div>
+    زمن الاستجابة:
+    <strong>${latency}</strong>
+   </div>
+
+  `;
+
+ } catch(error) {
+
+  setAgent("performance", "Offline");
+
+  box.textContent =
+   "تعذر جلب قياسات الأداء";
+
+ }
+
+}
+
+
+async function loadAgents() {
+
+ try {
+
+  const [aResponse, sResponse] = await Promise.all([
+
+   fetch("/agents", {
+    cache:"no-store"
+   }),
+
+   fetch("/security-status", {
+    cache:"no-store"
+   })
+
+  ]);
+
+  if (!aResponse.ok || !sResponse.ok) {
+   throw new Error("Connection failed");
+  }
+
+  const agents = await aResponse.json();
+  const security = await sResponse.json();
+
+  setAgent("security", agents.SecurityAgent);
+  setAgent("execution", agents.ExecutionAgent);
+
+  document.getElementById("failed-count").textContent =
+   security.failed_attempts;
+
+  document.getElementById("security-attempts").textContent =
+   security.failed_attempts;
+
+  const state =
+   document.getElementById("security-state");
+
+  const alertBox =
+   document.getElementById("security-alert");
+
+  if (security.alert) {
+
+   state.textContent = "تنبيه أمني";
+   state.style.color = "var(--red)";
+
+   alertBox.textContent = "نشاط مشبوه";
+   alertBox.style.color = "var(--red)";
+
+  } else {
+
+   state.textContent = "طبيعي";
+   state.style.color = "var(--green)";
+
+   alertBox.textContent = "لا يوجد تنبيه";
+   alertBox.style.color = "var(--green)";
+
+  }
+
+  document.getElementById("connection-status").textContent =
+   "المنصة متصلة";
+
+  document.getElementById("server-state").textContent =
+   "متصل";
+
+  document.getElementById("agents-status").textContent =
+   "تم جلب الحالة";
+
+  const now = new Date().toLocaleTimeString("ar-SA");
+
+  document.getElementById("last-update").textContent =
+   "آخر تحديث: " + now;
+
+  document.getElementById("update-time").textContent =
+   now;
+
+  const log = document.getElementById("log");
+  const events = security.events || [];
+
+  if (!events.length) {
+
+   log.innerHTML =
+    '<div class="empty">لا توجد أحداث مسجلة حتى الآن</div>';
+
+  } else {
+
+   log.innerHTML = [...events].reverse().map(event => {
+
+    const username =
+     escapeHTML(event.username || "غير متاح");
+
+    const ip =
+     escapeHTML(event.ip || "غير متاح");
+
+    const attempts =
+     escapeHTML(event.ip_attempts ?? "—");
+
+    const risk =
+     escapeHTML(event.risk_level || "—");
+
+    const time =
+     escapeHTML(event.time || "—");
+
+    const result =
+     escapeHTML(event.result || "حدث أمني");
+
+    return `
+
+     <div class="event">
+
+      <div style="flex:1;min-width:0">
+
+       <div class="event-result ${event.alert ? "danger" : ""}">
+        ${event.alert ? "⚠ " : "● "}${result}
+       </div>
+
+       <div style="color:var(--muted);font-size:11px;line-height:2;margin-top:7px">
+
+        المستخدم: ${username}
+        <br>
+
+        IP المصدر: ${ip}
+        <br>
+
+        عدد المحاولات من IP: ${attempts}
+        <br>
+
+        مستوى الخطورة: ${risk}
+
+       </div>
+
+      </div>
+
+      <span class="event-time">${time}</span>
+
+     </div>
+
+    `;
+
+   }).join("");
+
+  }
+
+ } catch(error) {
+
+  document.getElementById("connection-status").textContent =
+   "تعذر الاتصال";
+
+  document.getElementById("server-state").textContent =
+   "غير متصل";
+
+ }
+
+}
+
+
+async function simulateLogin() {
+
+ if (busy) return;
+
+ busy = true;
+
+ const button =
+  document.getElementById("test-button");
+
+ button.disabled = true;
+
+ try {
+
+  const response = await fetch(
+   "/demo-login?success=false",
+   {method:"POST"}
+  );
+
+  if (!response.ok) {
+   throw new Error("Request failed");
+  }
+
+  await loadAgents();
+
+ } catch(error) {
+
+  alert(
+   "تعذر تنفيذ المحاكاة. تأكدي أن الخادم يعمل."
+  );
+
+ } finally {
+
+  busy = false;
+  button.disabled = false;
+
+ }
+
+}
+
+
+async function resetDemo() {
+
+ if (busy) return;
+
+ const confirmed = confirm(
+  "سيتم مسح عدّاد المحاكاة وسجل الأحداث فقط. لن تُحذف قيود عناوين IP. هل تريدين المتابعة؟"
+ );
+
+ if (!confirmed) return;
+
+ busy = true;
+
+ const button =
+  document.getElementById("reset-button");
+
+ button.disabled = true;
+
+ try {
+
+  const response = await fetch(
+   "/demo-login?success=true",
+   {method:"POST"}
+  );
+
+  if (!response.ok) {
+   throw new Error("Request failed");
+  }
+
+  await loadAgents();
+  await loadRestrictions();
+
+ } catch(error) {
+
+  alert("تعذر إعادة ضبط المحاكاة.");
+
+ } finally {
+
+  busy = false;
+  button.disabled = false;
+
+ }
+
+}
+
+
+loadAgents();
+loadPerformance();
+loadRestrictions();
+
+setInterval(loadAgents, 3000);
+setInterval(loadPerformance, 15000);
+setInterval(loadRestrictions, 3000);
+async function loadAISecurity() {
+    const box = document.getElementById("ai-details");
+
+    try {
+        const response = await fetch("/ai-status");
+        const data = await response.json();
+        const ai = data.machine_learning || data;
+
+        if (ai.available) {
+            box.textContent = "الذكاء الاصطناعي: متصل وجاهز للتحليل";
+        } else {
+            box.textContent = "الذكاء الاصطناعي: النموذج غير متاح";
+        }
+    } catch (error) {
+        box.textContent = "تعذر الاتصال بتحليل الذكاء الاصطناعي";
+    }
+}
+
+loadAISecurity();
+setInterval(loadAISecurity, 5000);
+</script>
+
+</body>
+</html>
