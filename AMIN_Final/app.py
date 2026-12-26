@@ -6,6 +6,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import secrets
 import subprocess
+import socket
 import re
 import json
 from collections import defaultdict
@@ -187,6 +188,11 @@ def guest_login():
     return FileResponse(BASE_DIR / "login.html")
 
 
+@app.get("/login.html")
+def login_page():
+    return FileResponse(BASE_DIR / "login.html")
+
+
 @app.get("/agents")
 def agents():
     return {
@@ -198,74 +204,76 @@ def agents():
 
 @app.get("/performance-status")
 def performance_status():
+    targets = ["1.1.1.1", "8.8.8.8"]
 
-    target = "1.1.1.1"
-
-    try:
-        result = subprocess.run(
-            ["ping", "-n", "4", "-w", "1500", target],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=8
-        )
-
-        output = result.stdout
-
-        sm, rm, lm = (
-            re.search(pattern, output)
-            for pattern in [
-                r"Sent = (\d+)",
-                r"Received = (\d+)",
-                r"Lost = (\d+)"
-            ]
-        )
-
-        times = re.findall(
-            r"time[=<](\d+)ms",
-            output,
-            re.IGNORECASE
-        )
-
-        sent = int(sm.group(1)) if sm else 4
-
-        received = (
-            int(rm.group(1))
-            if rm else len(times)
-        )
-
-        lost = (
-            int(lm.group(1))
-            if lm else sent - received
-        )
-
-        return {
-            "agent": "PerformanceAgent",
-            "status": (
-                "Connected" if received > 0
-                else "Disconnected"
-            ),
-            "target": target,
-            "packets_sent": sent,
-            "packets_received": received,
-            "packet_loss": (
-                lost / sent * 100 if sent else 100
-            ),
-            "latency": (
-                round(
-                    sum(map(int, times)) / len(times), 1
-                )
-                if times else None
+    for target in targets:
+        try:
+            result = subprocess.run(
+                ["ping", "-c", "4", "-W", "2", target],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=10,
             )
-        }
+            output = result.stdout or ""
+            rm = re.search(r"(\d+)\s+received", output)
+            loss_m = re.search(r"(\d+(?:\.\d+)?)%\s+packet loss", output)
+            rtt_m = re.search(r"=\s*[\d.]+/([\d.]+)/[\d.]+(?:/[\d.]+)?\s*ms", output)
 
-    except Exception as exc:
+            if rm:
+                sent = 4
+                received = int(rm.group(1))
+                lost = max(0, sent - received)
+                packet_loss = float(loss_m.group(1)) if loss_m else round(lost / sent * 100, 1)
+                latency = round(float(rtt_m.group(1)), 1) if rtt_m else None
 
-        return {
-            "agent": "PerformanceAgent",
-            "status": "Unavailable",
-            "error": str(exc)
-        }
+                if received > 0:
+                    return {
+                        "agent": "PerformanceAgent",
+                        "status": "Connected",
+                        "target": target,
+                        "packets_sent": sent,
+                        "packets_received": received,
+                        "packet_loss": packet_loss,
+                        "latency": latency,
+                    }
+        except Exception:
+            pass
+
+    for target in targets:
+        sent = 4
+        latencies = []
+        for _ in range(sent):
+            start = datetime.now()
+            try:
+                with socket.create_connection((target, 443), timeout=2):
+                    elapsed_ms = (datetime.now() - start).total_seconds() * 1000
+                    latencies.append(elapsed_ms)
+            except OSError:
+                pass
+
+        received = len(latencies)
+        lost = sent - received
+        if received > 0:
+            return {
+                "agent": "PerformanceAgent",
+                "status": "Connected",
+                "target": f"{target}:443 (TCP)",
+                "packets_sent": sent,
+                "packets_received": received,
+                "packet_loss": round(lost / sent * 100, 1),
+                "latency": round(sum(latencies) / received, 1),
+            }
+
+    return {
+        "agent": "PerformanceAgent",
+        "status": "Disconnected",
+        "target": "1.1.1.1",
+        "packets_sent": 4,
+        "packets_received": 0,
+        "packet_loss": 100.0,
+        "latency": None,
+    }
 
 
 @app.post("/login")

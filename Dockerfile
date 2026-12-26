@@ -12,7 +12,6 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY AMIN_Final/ /app/AMIN_Final/
 
-# Copy initial state file to writable /tmp location for Render container
 RUN if [ -f /app/AMIN_Final/amin_security_state.json ]; then \
       cp /app/AMIN_Final/amin_security_state.json /tmp/amin_security_state.json && \
       chmod 666 /tmp/amin_security_state.json; \
