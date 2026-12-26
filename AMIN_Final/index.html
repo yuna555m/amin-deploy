@@ -58,6 +58,13 @@ header{
  margin-top:5px;
 }
 
+.header-actions{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
 .connection-pill{
  border:1px solid #235b53;
  background:#10342d88;
@@ -65,6 +72,27 @@ header{
  padding:11px 17px;
  border-radius:30px;
  font-size:13px;
+}
+
+.switch-account-btn{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ text-decoration:none;
+ border:1px solid #2b6f86;
+ background:linear-gradient(120deg,#0f2d42,#134358);
+ color:#8ff9ed;
+ padding:10px 16px;
+ border-radius:30px;
+ font-size:12px;
+ font-weight:bold;
+ transition:.2s;
+}
+
+.switch-account-btn:hover{
+ background:#175d73;
+ border-color:var(--cyan);
+ box-shadow:0 0 16px #42e8dc2b;
 }
 
 .dot{
@@ -385,9 +413,15 @@ footer{
   <div class="brand-sub">SMART NETWORK MANAGEMENT</div>
  </div>
 
- <div class="connection-pill">
-  <span class="dot"></span>
-  <span id="connection-status">جاري الاتصال...</span>
+ <div class="header-actions">
+  <div class="connection-pill">
+   <span class="dot"></span>
+   <span id="connection-status">جاري الاتصال...</span>
+  </div>
+
+  <a class="switch-account-btn" href="/logout">
+   تسجيل الدخول بحساب آخر
+  </a>
  </div>
 </header>
 
