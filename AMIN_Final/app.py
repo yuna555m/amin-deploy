@@ -675,7 +675,7 @@ def welcome(request: Request):
                 Your access to the AMIN platform has been verified.
             </p>
 
-   
+            <a class="dashboard-btn" href="/">Open Dashboard</a>
 
             <a class="logout" href="/logout">
                 Log out
